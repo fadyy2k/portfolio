@@ -1,0 +1,115 @@
+name: V2 browser preflight (isolated test branch)
+on:
+  push:
+    branches: [portfolio-v2-browser-preflight]
+permissions:
+  contents: read
+jobs:
+  browser-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify exact portfolio source tree
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          files = {".github/SECURITY.md":"38d72ce907bd79be4ab22c16b47b3d36a05dc041",".github/dependabot.yml":"5ace4600a1f26e6892982f3e2f069ebfab108d87",".github/workflows/quality.yml":"a72d4c80fd0acb0b1ef8415d7553f0f933aa968e",".github/workflows/repository-guard.yml":"8796da1f23cf6bad1a93d708a2461439ee063f68","LICENSE":"fbc78a7fc71757b6b93368670bc059e52dfabcdf","README.md":"2f10e45057c715ac4401d75960b0ebebb7efc965","assets/app.js":"13414e9955a84d5b200d92e1b1d0d7ef1192d2aa","assets/favicon.svg":"7f4cdea5745270632c2bc28cd3a2cfb2c8a9d762","assets/hero-core.png":"ea3e09d58a95a3c85b1d3e6df13f205e7e55e6f8","assets/hero-core.svg":"39ec42c82a160120b7b0f1a7deefe6c3a4cd1a66","assets/og-image.png":"1446effa0cb53ae91234034716e4be39a7de88f1","assets/profile.jpg":"48313b31a2877e47cbcc48ead8148bbc01dcc1fc","assets/style.css":"bf5b883674f679548974a460388c2c3046cd17f9","index.html":"367321adb2dc8a4a859b013dc61b7ca905b68485","robots.txt":"bbf69e7fad6be4461fb36bec30a82abf316e4444","scripts/check_site.py":"a70656cb167615bd23c8073145f8541107dd930d","sitemap.xml":"17ef71c1dd4d6affe1a820f9ea6d9267f8278437"}
+          for path, expected in files.items():
+              b=Path(path).read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
+              assert actual==expected, path
+          print("verified exact approved candidate blobs", len(files))
+          PY
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Install browser testing runtime
+        run: |
+          python -m pip install playwright==1.51.0
+          if command -v google-chrome >/dev/null; then
+            google-chrome --version
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Exercise desktop, tablet, and mobile in Chromium
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/portfolio-preflight-http.log 2>&1 &
+          http_pid=$!
+          trap 'kill "$http_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break || sleep 1; done
+          mkdir -p browser-preflight-output
+          python - <<'PY'
+          from pathlib import Path
+          import json, shutil
+          from playwright.sync_api import sync_playwright
+          out=Path("browser-preflight-output")
+          results={}
+          with sync_playwright() as p:
+              exe=shutil.which("google-chrome")
+              kw={"executable_path":exe} if exe else {}
+              browser=p.chromium.launch(headless=True, **kw)
+              for width,height,label in [(1440,1000,"desktop"), (768,1024,"tablet"), (390,844,"mobile"), (320,700,"small-mobile")]:
+                  page=browser.new_page(viewport={"width":width,"height":height},device_scale_factor=1,reduced_motion="reduce")
+                  errors=[]; failed=[]; requests=[]
+                  page.on("pageerror",lambda exc: errors.append(str(exc)))
+                  page.on("requestfailed",lambda req: failed.append(req.url))
+                  page.on("request",lambda req: requests.append(req.url))
+                  page.goto("http://127.0.0.1:8765/",wait_until="networkidle")
+                  assert page.locator("h1").count()==1
+                  assert "At scale." in page.locator("h1").inner_text()
+                  assert page.locator(".hero-visual img").evaluate("(el) => el.complete && el.naturalWidth > 0"), label
+                  assert page.locator(".identity-chip img").evaluate("(el) => el.complete && el.naturalWidth > 0"), label
+                  page.wait_for_function("document.fonts.status === 'loaded'")
+                  sw=page.evaluate("document.documentElement.scrollWidth")
+                  assert sw <= width, (label,"horizontal overflow",sw,width)
+                  # Every visible interactive element and headline box stays within the viewport's horizontal bounds.
+                  for selector in ["h1",".hero-visual",".proof-strip","#engineering","#case-studies","#certifications",".contact-card"]:
+                      box=page.locator(selector).bounding_box()
+                      assert box is not None and box["x"]>=-1 and box["x"]+box["width"]<=width+1, (label,selector,box)
+                  assert page.locator(".case-card:visible").count()==6
+                  for category,n in [("security",3),("reliability",3),("cloud",4),("all",6)]:
+                      btn=page.locator("[data-category="+category+"]")
+                      btn.click()
+                      assert page.locator(".case-card:visible").count()==n, (label,category)
+                      assert btn.get_attribute("aria-pressed")=="true"
+                      assert page.locator("#case-count").inner_text()==str(n)+" cases"
+                  details=page.locator("details")
+                  details.locator("summary").click(); assert details.evaluate("(el)=>el.open")
+                  details.locator("summary").click(); assert not details.evaluate("(el)=>el.open")
+                  page.evaluate("window.scrollTo(0,0)")
+                  if width<661:
+                      menu=page.locator(".menu")
+                      menu.click();assert menu.get_attribute("aria-expanded")=="true"
+                      page.keyboard.press("Escape");assert menu.get_attribute("aria-expanded")=="false"
+                      menu.click()
+                      page.locator("#primary-nav a[href='#engineering']").click()
+                      assert menu.get_attribute("aria-expanded")=="false"
+                  else:
+                      page.locator("#primary-nav a[href='#engineering']").click()
+                  assert page.evaluate("location.hash")=="#engineering"
+                  page.evaluate("history.replaceState(null, '', location.pathname); window.scrollTo(0,0)")
+                  assert not errors and not failed,(label,errors,failed)
+                  assert all(r.startswith("http://127.0.0.1:8765/") for r in requests), (label,requests)
+                  if label in ("desktop","mobile"):
+                      page.screenshot(path=str(out/(label+"-hero.png")),animations="disabled")
+                      page.screenshot(path=str(out/(label+"-full.png")),full_page=True,animations="disabled")
+                  results[label]={"width":width,"height":height,"scroll_width":sw,"console_errors":errors,"network_failures":failed,"assets":"PASS","filters":"PASS","navigation":"PASS","details":"PASS","external_requests":0}
+                  page.close()
+              browser.close()
+          (out/"report.json").write_text(json.dumps(results,indent=2))
+          print(json.dumps(results,indent=2))
+          print("BROWSER_PREFLIGHT_PASS")
+          PY
+      - name: Archive screenshot evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portfolio-v2-preflight
+          path: browser-preflight-output/
+          retention-days: 1
+          if-no-files-found: error
