@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" viewBox="0 0 760 600" role="img" aria-labelledby="title desc">
+<title id="title">Precision architecture — security and resilience</title>
+<desc id="desc">A luxury cinematic architectural shield with brushed champagne rim, midnight metal surfaces, floating teal-lit layers and restrained technical gold linework. Concept artwork, not a credential or brand mark.</desc>
+<defs>
+  <radialGradient id="aura" cx=".5" cy=".45" r=".55"><stop stop-color="#1e6772" stop-opacity=".48"/><stop offset=".55" stop-color="#12334a" stop-opacity=".24"/><stop offset="1" stop-color="#080d16" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#8a6537"/><stop offset=".18" stop-color="#fff0c9"/><stop offset=".34" stop-color="#d6b57b"/><stop offset=".57" stop-color="#765027"/><stop offset=".8" stop-color="#f2d7a0"/><stop offset="1" stop-color="#9b7246"/></linearGradient>
+  <linearGradient id="gold2" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#ffe8b6"/><stop offset=".2" stop-color="#765026"/><stop offset=".48" stop-color="#c4a06c"/><stop offset=".67" stop-color="#f6e0b5"/><stop offset="1" stop-color="#533d23"/></linearGradient>
+  <linearGradient id="bevel" x1="0" y1="0" x2=".95" y2="1"><stop stop-color="#526b7f"/><stop offset=".18" stop-color="#1a3145"/><stop offset=".6" stop-color="#081320"/><stop offset="1" stop-color="#243e50"/></linearGradient>
+  <linearGradient id="shield" x1=".06" y1="0" x2=".9" y2="1"><stop stop-color="#24424e"/><stop offset=".32" stop-color="#101e31"/><stop offset=".67" stop-color="#080d16"/><stop offset="1" stop-color="#182b41"/></linearGradient>
+  <linearGradient id="facet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8cded5" stop-opacity=".14"/><stop offset="1" stop-color="#0b1726" stop-opacity="0"/></linearGradient>
+  <linearGradient id="crown" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#98ffed"/><stop offset=".2" stop-color="#3be0d0"/><stop offset=".67" stop-color="#1a8e95"/><stop offset="1" stop-color="#07293a"/></linearGradient>
+  <linearGradient id="topface" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#405b68"/><stop offset=".32" stop-color="#162a37"/><stop offset=".65" stop-color="#0c1720"/><stop offset="1" stop-color="#1b3f46"/></linearGradient>
+  <linearGradient id="sideleft" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#19323f"/><stop offset="1" stop-color="#08101b"/></linearGradient>
+  <linearGradient id="sideright" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#07101a"/><stop offset="1" stop-color="#284b50"/></linearGradient>
+  <pattern id="brushed" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><path d="M0 1H6M0 4H6" stroke="#f4f4ee" stroke-opacity=".035" stroke-width=".7"/></pattern>
+  <pattern id="mesh" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#3be0d0" stroke-opacity=".075" stroke-width=".8"/></pattern>
+  <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="shadow" x="-50%" y="-40%" width="200%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+  <clipPath id="faceclip"><path d="M380 126L560 190V324C560 399 501 470 380 517C259 470 200 399 200 324V190Z"/></clipPath>
+</defs>
+<!-- Diffuse stage, ring and carefully sparse engraved construction lines -->
+<ellipse cx="380" cy="285" rx="370" ry="281" fill="url(#aura)"/>
+<ellipse cx="380" cy="518" rx="250" ry="23" fill="#000610" opacity=".63" filter="url(#soft)"/>
+<g fill="none" stroke="#d6b57b">
+  <circle cx="380" cy="297" r="252" stroke-width=".9" opacity=".24" stroke-dasharray="2 8"/>
+  <circle cx="380" cy="297" r="267" stroke-width=".7" opacity=".17"/>
+  <path d="M380 18V61M380 535V576M92 297H136M624 297H669M191 108L225 142M569 108L535 142M191 486L225 452M569 486L535 452" stroke-width="1" opacity=".66"/>
+  <path d="M85 202H145L193 247H216M675 202H615L567 247H544M85 400H145L193 354H216M675 400H615L567 354H544" opacity=".42" stroke-width="1.1"/>
+  <path d="M153 95L181 95M579 95L607 95M147 501L175 501M585 501L613 501" opacity=".54"/>
+</g>
+<g fill="#d6b57b"><circle cx="85" cy="202" r="2.6"/><circle cx="675" cy="202" r="2.6"/><circle cx="85" cy="400" r="2.6"/><circle cx="675" cy="400" r="2.6"/></g>
+<g fill="#3be0d0" opacity=".75"><circle cx="145" cy="202" r="3.1"/><circle cx="615" cy="202" r="3.1"/><circle cx="145" cy="400" r="3.1"/><circle cx="615" cy="400" r="3.1"/></g>
+<!-- Dark extruded rear shield -->
+<path d="M391 99L596 171V327C596 430 517 503 391 552C265 503 186 430 186 327V171Z" transform="translate(5 8)" fill="#02060c" opacity=".92" filter="url(#shadow)"/>
+<path d="M390 95L590 166V327C590 420 515 490 390 541L380 526C505 478 575 408 575 316V158L380 86Z" fill="#050b14" stroke="#6e6c66" stroke-width="1.1"/>
+<!-- outer gold chamfer -->
+<path d="M380 86L575 158V316C575 408 505 478 380 526C255 478 185 408 185 316V158Z" fill="url(#gold)" stroke="#f7dbaa" stroke-width=".65"/>
+<path d="M380 95L563 162V316C563 402 497 469 380 517C263 469 197 402 197 316V162Z" fill="url(#bevel)" stroke="#49351d" stroke-width="2"/>
+<path d="M380 108L552 172V316C552 396 489 459 380 505C271 459 208 396 208 316V172Z" fill="url(#shield)" stroke="url(#gold2)" stroke-width="2.6"/>
+<!-- subtle engraved grains and directional faceted lens -->
+<path d="M380 110L550 173V317C550 396 489 459 380 505C271 459 210 396 210 317V173Z" fill="url(#brushed)"/>
+<g clip-path="url(#faceclip)"><path d="M380 112L210 173V317C210 396 271 459 380 505Z" fill="url(#facet)"/><path d="M380 115V497M227 194L531 418M533 194L228 416" stroke="#d6b57b" stroke-opacity=".10" stroke-width=".8"/><rect x="190" y="148" width="380" height="381" fill="url(#mesh)"/></g>
+<!-- front face highlights -->
+<path d="M380 89L575 159M187 158L380 87" stroke="#ffeaca" stroke-width="2.2" stroke-opacity=".82"/>
+<path d="M187 158V319Q187 441 380 524" fill="none" stroke="#f6d79f" stroke-opacity=".36" stroke-width="1.9"/>
+<path d="M574 160V319Q574 441 380 524" fill="none" stroke="#648387" stroke-opacity=".6" stroke-width="1.6"/>
+<path d="M220 179L380 121L540 179" fill="none" stroke="#3be0d0" stroke-opacity=".65" stroke-width="1.1"/>
+<!-- inner architectural core, three isometric metal tiers -->
+<g transform="translate(380 305)">
+ <ellipse cx="4" cy="94" rx="144" ry="34" fill="#02070b" opacity=".78" filter="url(#soft)"/>
+ <!-- bottom tier extrusion, edges and top -->
+ <path d="M-120 21L0 89L120 21V40L0 110L-120 40Z" fill="url(#sideleft)" stroke="#45676f" stroke-width=".8"/>
+ <path d="M0 89L120 21V40L0 110Z" fill="url(#sideright)" stroke="#45676f" stroke-width=".8"/>
+ <path d="M0 -48L120 21L0 89L-120 21Z" fill="url(#topface)" stroke="#d6b57b" stroke-width="2"/>
+ <path d="M-113 22L0 85L113 22" fill="none" stroke="#3be0d0" stroke-width="3" filter="url(#glow)" opacity=".78"/>
+ <path d="M0 -32L96 22L0 76L-96 22Z" fill="none" stroke="#6baca6" stroke-opacity=".45"/>
+ <!-- mid tier -->
+ <path d="M-95 -17L0 37L95 -17V0L0 54L-95 0Z" fill="url(#sideleft)" stroke="#315a61" stroke-width="1"/>
+ <path d="M0 37L95 -17V0L0 54Z" fill="url(#sideright)" stroke="#315a61" stroke-width="1"/>
+ <path d="M0 -71L95 -17L0 37L-95 -17Z" fill="url(#topface)" stroke="url(#gold)" stroke-width="1.7"/>
+ <path d="M-88 -17L0 32L88 -17" fill="none" stroke="#3be0d0" stroke-width="3" filter="url(#glow)" opacity=".88"/>
+ <path d="M0 -58L72 -17L0 24L-72 -17Z" fill="none" stroke="#d6b57b" stroke-opacity=".37"/>
+ <!-- highest floating slab -->
+ <path d="M-68 -58L0 -20L68 -58V-40L0 -1L-68 -40Z" fill="url(#sideleft)" stroke="#498c8a" stroke-width="1"/>
+ <path d="M0 -20L68 -58V-40L0 -1Z" fill="url(#sideright)" stroke="#498c8a" stroke-width="1"/>
+ <path d="M0 -97L68 -58L0 -20L-68 -58Z" fill="url(#topface)" stroke="url(#gold)" stroke-width="2.4"/>
+ <path d="M0 -89L56 -58L0 -26L-56 -58Z" fill="url(#crown)" opacity=".88"/>
+ <path d="M0 -82L40 -58L0 -35L-40 -58Z" fill="#0a1925" stroke="#b3fff1" stroke-width="1.5"/>
+ <path d="M-14 -59L-4 -49L15 -69" fill="none" stroke="#e5fff9" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+ <!-- four etched circuit trace accents -->
+ <g fill="none" stroke="#d6b57b" stroke-width="1.1" opacity=".75"><path d="M-115 40L-100 48L-100 54"/><path d="M115 40L100 48L100 54"/><path d="M-80 1L-69 8L-69 15"/><path d="M80 1L69 8L69 15"/></g>
+</g>
+<!-- highlights, no text or organizational logo -->
+<g fill="#d6b57b" opacity=".8"><circle cx="380" cy="121" r="3"/><circle cx="380" cy="501" r="3"/></g>
+<g fill="#3be0d0" filter="url(#glow)"><circle cx="220" cy="179" r="2.4"/><circle cx="540" cy="179" r="2.4"/></g>
+</svg>
