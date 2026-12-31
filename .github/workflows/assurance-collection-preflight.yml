@@ -1,0 +1,140 @@
+name: Portfolio public assurance preflight (isolated)
+on:
+  push:
+    branches: [portfolio-public-assurance-browser-preflight-2027]
+permissions:
+  contents: read
+jobs:
+  browser-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Verify exact signed candidate
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from hashlib import sha1,sha256
+          files={".github/SECURITY.md":"38d72ce907bd79be4ab22c16b47b3d36a05dc041",".github/dependabot.yml":"5ace4600a1f26e6892982f3e2f069ebfab108d87",".github/workflows/quality.yml":"a72d4c80fd0acb0b1ef8415d7553f0f933aa968e",".github/workflows/repository-guard.yml":"8796da1f23cf6bad1a93d708a2461439ee063f68","LICENSE":"fbc78a7fc71757b6b93368670bc059e52dfabcdf","README.md":"2f10e45057c715ac4401d75960b0ebebb7efc965","assets/Fady_Mounir_Public_CV_2027.pdf":"c0aa0aebc666bde499d32a1d5a95e22b13825c84","assets/app.js":"621b44f8dbf0de4304c4defea9634b2fb85d85af","assets/favicon.svg":"7f4cdea5745270632c2bc28cd3a2cfb2c8a9d762","assets/hero-core.png":"ea3e09d58a95a3c85b1d3e6df13f205e7e55e6f8","assets/hero-core.svg":"39ec42c82a160120b7b0f1a7deefe6c3a4cd1a66","assets/og-image.png":"1446effa0cb53ae91234034716e4be39a7de88f1","assets/profile.jpg":"48313b31a2877e47cbcc48ead8148bbc01dcc1fc","assets/style.css":"d42003d8782303b8994a9ef2d7abe7c3ebb8293e","index.html":"351e65b11b30a735e6d82dea41d9f1a538c75f99","robots.txt":"bbf69e7fad6be4461fb36bec30a82abf316e4444","scripts/check_site.py":"471a830efd7214099e6a96263922d781d5c3dd62","sitemap.xml":"17ef71c1dd4d6affe1a820f9ea6d9267f8278437"}
+          for path,h in files.items():
+              b=Path(path).read_bytes()
+              assert sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()==h,path
+          assert sha256(Path("assets/Fady_Mounir_Public_CV_2027.pdf").read_bytes()).hexdigest()=="945841c5a7c9254cfd05a579fec235acf8c15754a73640dc292984fd8459e689"
+          print("EXACT_SIGNED_TREE",len(files))
+          PY
+          python scripts/check_site.py
+          node --check assets/app.js
+      - name: Browser runtime
+        run: |
+          python -m pip install playwright==1.51.0
+          if command -v google-chrome >/dev/null; then google-chrome --version; else python -m playwright install --with-deps chromium; fi
+      - name: Browser verification of cards, download and existing UI
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/portfolio-http.log 2>&1 &
+          http_pid=$!
+          trap 'kill "$http_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break || sleep 1; done
+          mkdir -p browser-preflight-output
+          python - <<'PY'
+          import hashlib,json,shutil
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          urls=["https://github.com/fadyy2k/rollback-first-release-gate-lab","https://github.com/fadyy2k/zero-trust-policy-assurance-lab","https://github.com/fadyy2k/cloud-cutover-hybrid-cd-lab","https://github.com/fadyy2k/backup-restore-evidence-lab"]
+          tests=["47","48","45","41"]
+          report={}
+          with sync_playwright() as pw:
+              exe=shutil.which("google-chrome")
+              browser=pw.chromium.launch(headless=True,**({"executable_path":exe} if exe else {}))
+              for width,height in [(320,700),(390,844),(768,1024),(1440,1000)]:
+                  context=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce",accept_downloads=True)
+                  page=context.new_page()
+                  errors=[]; failed=[]; requests=[]; clicked=[]
+                  page.on("pageerror",lambda e: errors.append(str(e)))
+                  page.on("requestfailed",lambda r: failed.append(r.url))
+                  page.on("request",lambda r: requests.append(r.url))
+                  def intercept(route):
+                      dest=route.request.url
+                      # Verify actual activation opens only the approved destination.
+                      # Do not fetch GitHub content during a synthetic browser test.
+                      assert dest in urls,dest
+                      clicked.append(dest)
+                      route.fulfill(status=200,content_type="text/html",body="<title>Approved public repository destination</title>")
+                  context.route("https://github.com/fadyy2k/**",intercept)
+                  page.goto("http://127.0.0.1:8765/",wait_until="networkidle")
+                  assert page.locator("h1").count()==1 and "At scale." in page.locator("h1").inner_text()
+                  assert page.locator("link[rel=stylesheet]").get_attribute("href")=="assets/style.css?v=d42003d8"
+                  for sel in [".hero-visual img",".identity-chip img"]:
+                      assert page.locator(sel).evaluate("(el)=>el.complete&&el.naturalWidth>0")
+                  assert page.evaluate("document.documentElement.scrollWidth")<=width
+                  for sel in ["h1",".hero-visual",".proof-strip","#engineering","#assurance-labs","#case-studies","#certifications",".contact-card"]:
+                      box=page.locator(sel).bounding_box();assert box and box["x"]>=-1 and box["x"]+box["width"]<=width+1,(width,sel,box)
+                  section=page.locator("#assurance-labs")
+                  cards=section.locator("a.assurance-card")
+                  assert cards.count()==4 and section.locator(".assurance-boundary").inner_text().startswith("Independent synthetic implementations.")
+                  assert len(page.locator(".case-card:visible").all())==6
+                  # Actual screenshot of the new section at each viewport.
+                  section.screenshot(path=f"browser-preflight-output/collection-{width}.png",animations="disabled")
+                  for i in range(4):
+                      card=cards.nth(i)
+                      assert card.is_visible() and card.get_attribute("href")==urls[i]
+                      assert card.get_attribute("target")=="_blank"
+                      assert {"noopener","noreferrer"}.issubset(set(card.get_attribute("rel").split()))
+                      assert card.locator(".assurance-evidence strong").inner_text()==tests[i]
+                      box=card.bounding_box()
+                      assert box and box["x"]>=0 and box["x"]+box["width"]<=width+1
+                      assert len(card.locator("a,button,input").all())==0
+                      card.focus();assert card.evaluate("el=>el===document.activeElement")
+                      page.keyboard.press("Escape");assert card.evaluate("el=>el===document.activeElement")
+                      with context.expect_page() as popup_info:
+                          card.press("Enter")
+                      popup=popup_info.value;popup.wait_for_load_state()
+                      assert popup.url.rstrip("/")==urls[i] and popup.title()=="Approved public repository destination"
+                      popup.close()
+                  assert clicked==urls
+                  assert "19,872" in cards.nth(1).inner_text()
+                  if width<=660:
+                      menu=page.locator(".menu")
+                      menu.click();assert menu.get_attribute("aria-expanded")=="true"
+                      page.locator("#primary-nav a[href='#engineering']").focus()
+                      page.keyboard.press("Escape")
+                      assert menu.get_attribute("aria-expanded")=="false" and menu.evaluate("el=>el===document.activeElement")
+                      menu.click();page.locator("#primary-nav a[href='#engineering']").click()
+                      assert menu.get_attribute("aria-expanded")=="false"
+                  else:
+                      page.locator("#primary-nav a[href='#engineering']").click()
+                  assert page.evaluate("location.hash")=="#engineering"
+                  for cat,n in [("security",3),("reliability",3),("cloud",4),("all",6)]:
+                      btn=page.locator("[data-category="+cat+"]")
+                      btn.click()
+                      assert page.locator(".case-card:visible").count()==n
+                      assert cards.count()==4 and len(section.locator(".assurance-card:visible").all())==4
+                      assert btn.get_attribute("aria-pressed")=="true" and page.locator("#case-count").inner_text()==str(n)+" cases"
+                  details=page.locator("details");details.locator("summary").click();assert details.evaluate("el=>el.open");details.locator("summary").click();assert not details.evaluate("el=>el.open")
+                  assert "Higher Institute of Engineering and Technology" in page.locator("#education").inner_text()
+                  cv=page.get_by_role("link",name="Download public CV (PDF)")
+                  assert cv.count()==1 and cv.get_attribute("href")=="assets/Fady_Mounir_Public_CV_2027.pdf?v=c0aa0aeb"
+                  cv.focus()
+                  with page.expect_download() as info:
+                      cv.press("Enter")
+                  dl=info.value;assert dl.failure() is None and dl.suggested_filename=="Fady_Mounir_Public_CV_2027.pdf"
+                  assert hashlib.sha256(Path(dl.path()).read_bytes()).hexdigest()=="945841c5a7c9254cfd05a579fec235acf8c15754a73640dc292984fd8459e689"
+                  assert not errors and not failed,(width,errors,failed)
+                  assert all(r.startswith("http://127.0.0.1:8765/") for r in requests)
+                  report[str(width)]={"4_card_keyboard_destinations":"PASS","synthetic_evidence":"PASS","download_sha256":"MATCH","mobile_and_closed_escape":"PASS","navigation_filters_details_assets_layout":"PASS"}
+                  context.close()
+              browser.close()
+          Path("browser-preflight-output/report.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          print("ASSURANCE_COLLECTION_PREFLIGHT_PASS")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-assurance-preflight
+          path: browser-preflight-output/
+          retention-days: 1
+          if-no-files-found: error
