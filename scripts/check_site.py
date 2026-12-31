@@ -1,5 +1,6 @@
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = ROOT / "index.html"
@@ -12,9 +13,9 @@ class SiteParser(HTMLParser):
         if "id" in a: self.ids.append(a["id"])
         if tag == "a" and "href" in a: self.hrefs.append(a["href"])
         if tag == "a" and a.get("target") == "_blank": self.blank.append(a)
-        if tag == "link" and a.get("rel") == "stylesheet": self.styles.append(a.get("href"))
-        if tag == "script" and a.get("src"): self.scripts.append(a.get("src"))
-        if tag == "img" and a.get("src"): self.images.append(a.get("src"))
+        if tag == "link" and a.get("rel") == "stylesheet": self.styles.append(urlsplit(a.get("href", "")).path)
+        if tag == "script" and a.get("src"): self.scripts.append(urlsplit(a.get("src", "")).path)
+        if tag == "img" and a.get("src"): self.images.append(urlsplit(a.get("src", "")).path)
         if tag == "meta":
             if a.get("name"): self.meta_names.add(a["name"])
             if a.get("property"): self.meta_props.add(a["property"])
