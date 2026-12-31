@@ -1,53 +1,19 @@
-# Fady Mounir Zaghloul — Engineering Portfolio
+# Fady Mounir — Engineering Portfolio / Signature Edition
 
-[![Portfolio Quality](https://github.com/fadyy2k/portfolio/actions/workflows/quality.yml/badge.svg)](https://github.com/fadyy2k/portfolio/actions/workflows/quality.yml)
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-2ea44f?logo=githubpages)](https://fadyy2k.github.io/portfolio/)
+Evidence-first personal website for IT & security leadership, cloud infrastructure, DevSecOps and production reliability. This design uses an original coordinated precision-shield visual, a graphite/champagne/teal palette and responsive editorial layout.
 
-Interactive engineering portfolio focused on **infrastructure, platform engineering, DevOps, cybersecurity, cloud architecture, and production operations**.
+This private review preserves the one-page anchors, source asset layout, SEO metadata, quality checks, repository guard, and GitHub Pages deployment path. It differentiates local runtime evidence from AWS activation, exam certifications from training, and public work from private operational details.
 
-## Highlights
+## Preview locally
 
-- Two-column engineering hero with live terminal-style platform summary
-- Engineering-first information architecture: flagship → labs → case studies → experience
-- Sanitized production case studies separated from client/freelance work
-- Career history, technical skills, certifications, and education
-- Responsive bento project layout, mobile navigation, scroll reveal and reduced-motion support
-- Open-source contribution, GitHub, LinkedIn, Credly and contact integration
-- Open Graph/Twitter social preview metadata and JSON-LD person schema
-- Favicon, `robots.txt`, and `sitemap.xml`
-- Automated static quality checks plus native GitHub Pages deployment from `main`
+Run `python -m http.server 8000` from the site directory and open http://localhost:8000/. The static site includes mobile navigation and filter controls without third-party scripts, fonts, trackers or network requests until a link is opened.
 
-## Featured Engineering
+## Quality
 
-- [Platform Engineering — AWS EKS GitOps](https://github.com/fadyy2k/platform-engineering-eks-gitops)
-- [MIND DevSecOps Platform](https://github.com/fadyy2k/depi-mind-app-v2)
-- [AWS EKS Infrastructure v2](https://github.com/fadyy2k/depi-helloapp-infra-v2)
-- [Multi-EC2 Ansible Automation](https://github.com/fadyy2k/notesapp-multi-ec2-ansible)
+Run `python scripts/check_site.py`. The private review package also contains DOM-stub JavaScript behavior checks for menu, navigation dismissal and case filters; these do not replace actual desktop/mobile browser testing.
 
-## Local Preview
+## Publication
 
-```bash
-python -m http.server 8000
-```
+The existing live URL is https://fadyy2k.github.io/portfolio/. This review must not be deployed before owner approval. No sensitive system information, credentials, internal names, private repository links or live internal endpoints should be published.
 
-Open `http://localhost:8000`.
-
-Run the structural checks with:
-
-```bash
-python scripts/check_site.py
-```
-
-## Deployment
-
-GitHub Actions publishes the repository to:
-
-**https://fadyy2k.github.io/portfolio/**
-
-## Security
-
-This is a public portfolio. Production endpoints, credentials, customer/company data, private network details, and authenticated operational screenshots must not be committed.
-
-## License
-
-MIT
+MIT.
